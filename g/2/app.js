@@ -148,7 +148,7 @@ for (const solid of solids) {
   solidButtons.set(solid.id,{button,canvas});
   watch(canvas,() => drawSolid(canvas,solid.mesh,{small:true,selected:explore.solid === solid}));
 }
-drawSolid(get('logo'),byId('ico').mesh,{small:true,selected:true});
+drawSolid(get('logo'),byId('dodeca').mesh,{small:true,selected:true});
 watch(mainCanvas,displayExplore);
 rotateCanvas(mainCanvas,(dx,dy) => {
   turn(explore.drag,dx,dy);
