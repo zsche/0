@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101411">
+  <meta name="description" content="A hands-on geometry lab for Platonic solids, folding nets, golden rectangles, and geometry audits.">
+  <title>Platonic Solids · curt.net Geometry Lab</title>
+  <link rel="canonical" href="https://curt.net/g/2/">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell top-inner">
+      <a class="brand" href="#explore" aria-label="curt.net geometry lab, Explore">
+        <span class="brand-mark"><canvas id="logo" width="32" height="32" aria-hidden="true"></canvas></span>
+        <span>curt.net<span class="brand-divider"></span><span class="brand-lab">Geometry Lab</span></span>
+      </a>
+      <span class="header-note"><span class="live-dot"></span> Interactive geometry</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="intro">
+      <div>
+        <h1>Platonic Solids<span class="period">.</span></h1>
+        <p>Rotate the five regular solids, unfold them into nets, and see how their geometry fits together.</p>
+      </div>
+      <div class="formula">
+        <span>Euler’s formula</span>
+        <strong>V <em>−</em> E <em>+</em> F <em>=</em> 2</strong>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Geometry activities">
+      <a href="#explore" aria-current="page"><span class="nav-icon cube-icon" aria-hidden="true"></span>Explore</a>
+      <a href="#xray"><span class="nav-icon xray-icon" aria-hidden="true"></span>X-ray</a>
+      <a href="#compare"><span class="nav-icon compare-icon" aria-hidden="true"></span>Compare</a>
+      <a href="#audit"><span class="nav-icon audit-icon" aria-hidden="true"></span>Audit game</a>
+    </nav>
+
+    <section id="explore" class="panel explore-layout" aria-label="Explore solids">
+      <aside class="card collection">
+        <div class="card-label">Solid library</div>
+        <div id="solid-list" class="solid-list"></div>
+      </aside>
+      <article class="card workspace">
+        <div class="stage-head">
+          <div><p class="card-label">Explore a solid</p><h2 id="solid-title">Dodecahedron</h2></div>
+          <div class="segments" aria-label="Model view">
+            <button id="show-solid" aria-pressed="true">Solid</button>
+            <button id="show-net" aria-pressed="false">Net</button>
+          </div>
+        </div>
+        <div class="viewport">
+          <div class="stage-meta" id="fold-state">3D MODEL</div>
+          <canvas id="main-model" tabindex="0" aria-label="Solid model. Drag or use arrow keys to rotate."></canvas>
+          <div class="stage-tip"><span class="drag-glyph" aria-hidden="true">⠿</span> <span id="drag-tip">Drag to rotate</span></div>
+          <button id="reset-main" class="icon-button reset" aria-label="Reset model rotation" title="Reset view">↺</button>
+        </div>
+        <div class="fold-controls">
+          <div class="fold-heading"><label for="fold-slider">Fold &amp; unfold</label><output id="fold-reading" for="fold-slider">0% unfolded</output></div>
+          <input id="fold-slider" type="range" min="0" max="100" value="0" aria-label="Percent unfolded">
+          <div class="fold-ends"><span>Folded solid</span><span>Flat net</span></div>
+        </div>
+      </article>
+
+      <aside class="details">
+        <section class="card properties">
+          <h2 class="card-label">Properties</h2>
+          <dl id="stats"></dl>
+          <div class="euler-check">
+            <span class="check" aria-hidden="true">✓</span>
+            <div><span>Euler check</span><strong id="euler-reading"></strong></div>
+          </div>
+        </section>
+        <section class="card solid-note">
+          <h2 class="card-label">Look closer</h2>
+          <p id="solid-note"></p>
+          <a id="dual-link" class="soft-link" href="#xray">Open the dual in X-ray</a>
+        </section>
+      </aside>
+    </section>
+
+    <section id="xray" class="panel xray-layout" aria-label="Golden rectangle X-ray" hidden>
+      <article class="card workspace">
+        <div class="stage-head">
+          <div><p class="card-label">Dual solids</p><h2>Golden rectangle X-ray</h2></div>
+          <button id="reset-xray" class="secondary">Reset view</button>
+        </div>
+        <div class="viewport xray-viewport">
+          <div class="stage-meta">ICOSAHEDRON / DODECAHEDRON</div>
+          <canvas id="xray-model" tabindex="0" aria-label="Transparent dual solids and golden rectangles. Drag or use arrow keys to rotate."></canvas>
+          <div class="stage-tip"><span class="drag-glyph" aria-hidden="true">⠿</span> Drag to rotate</div>
+        </div>
+      </article>
+      <aside class="card xray-options">
+        <h2 class="card-label">Visible layers</h2>
+        <div id="layers" class="layers">
+          <label><input type="checkbox" value="ico" checked><span class="swatch" style="--swatch:#d7fa97"></span>Icosahedron</label>
+          <label><input type="checkbox" value="dodeca" checked><span class="swatch" style="--swatch:#9aa9b8"></span>Dodecahedron</label>
+          <label><input type="checkbox" value="yz" checked><span class="swatch" style="--swatch:#ff907d"></span>YZ rectangle</label>
+          <label><input type="checkbox" value="xy" checked><span class="swatch" style="--swatch:#ffd479"></span>XY rectangle</label>
+          <label><input type="checkbox" value="xz" checked><span class="swatch" style="--swatch:#80e2ed"></span>XZ rectangle</label>
+        </div>
+        <h2 class="card-label xray-label">Look along an axis</h2>
+        <div id="axes" class="segments axes">
+          <button data-axis="x" aria-pressed="false">X</button><button data-axis="y" aria-pressed="false">Y</button><button data-axis="z" aria-pressed="false">Z</button>
+        </div>
+        <div class="xray-explain">
+          <strong>φ ≈ 1.618</strong>
+          <p>The long side of each rectangle is φ times its short side. Together their corners mark all 12 icosahedron vertices.</p>
+          <p>Each of those vertices sits at the center of a dodecahedron face. In an axis view, one rectangle faces you and the other two turn edge-on.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="compare" class="panel compare-layout" aria-label="Compare solids" hidden>
+      <div class="compare-pair" id="compare-pair">
+        <article class="card compare-card">
+          <label for="compare-a" class="card-label">First solid</label>
+          <select id="compare-a"></select>
+          <div class="mini-viewport"><canvas id="compare-model-a" tabindex="0" aria-label="First solid model. Drag or use arrow keys to rotate."></canvas></div>
+        </article>
+        <article class="card compare-card">
+          <label for="compare-b" class="card-label">Second solid</label>
+          <select id="compare-b"></select>
+          <div class="mini-viewport"><canvas id="compare-model-b" tabindex="0" aria-label="Second solid model. Drag or use arrow keys to rotate."></canvas></div>
+        </article>
+      </div>
+      <section class="card compare-data">
+        <div class="compare-head"><h2>Compare properties</h2><button id="compare-dual" class="secondary">Compare with dual</button></div>
+        <table><thead><tr><th scope="col">Property</th><th scope="col" id="compare-title-a"></th><th scope="col" id="compare-title-b"></th></tr></thead><tbody id="compare-rows"></tbody></table>
+        <p class="precision">Rotational symmetries count the orientations that match the starting solid, including its starting orientation. Total symmetries include orientation-reversing symmetries. A dual swaps faces and vertices.</p>
+      </section>
+    </section>
+
+    <section id="audit" class="panel audit-layout" aria-label="Auditing solids game" hidden>
+      <article class="card game">
+        <div class="game-head"><h2>Auditing solids</h2><span class="score" id="score">0 / 0 correct</span></div>
+        <div class="segments game-modes" aria-label="Audit mode">
+          <button id="identify-mode" aria-pressed="true">Identify a solid</button><button id="verify-mode" aria-pressed="false">Verify a claim</button>
+        </div>
+        <h3 id="game-prompt" tabindex="-1"></h3>
+        <ul class="clues" id="clues"></ul>
+        <div id="answers" class="answers"></div>
+        <p id="feedback" class="feedback" role="status"></p>
+        <button id="next-round" class="primary" hidden>Next round</button>
+      </article>
+      <aside class="card audit-model">
+        <h2 class="card-label">Solid under audit</h2>
+        <div class="mini-viewport">
+          <div id="audit-cover" class="audit-cover"><span aria-hidden="true">?</span><p>Revealed after your answer</p></div>
+          <canvas id="audit-view" tabindex="0" aria-label="Audited solid. Drag or use arrow keys to rotate." hidden></canvas>
+        </div>
+        <p id="audit-caption" class="precision">Use the clues to identify the solid.</p>
+      </aside>
+    </section>
+
+    <footer><span>curt.net <span class="footer-slash">/</span> Geometry Lab</span><span>Five regular solids · V − E + F = 2</span></footer>
+  </main>
+</body>
+</html>
