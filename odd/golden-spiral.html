@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A golden spiral in SVG · curt.net</title>
+  <link rel="canonical" href="https://curt.net/odd/golden-spiral.html">
+  <link rel="stylesheet" href="odd.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Breadcrumb">
+      <a href="/">curt.net</a>
+      <span aria-hidden="true">/</span>
+      <a href="./">Odd things Curt does in his free time</a>
+    </nav>
+    <header>
+      <h1>A golden spiral in SVG</h1>
+      <p>I rebuilt an animated GIF as a set of vector shapes. Play both versions, then scrub through the SVG to see the same geometry come back at each scale.</p>
+    </header>
+
+    <div class="comparison">
+      <section class="panel" aria-labelledby="svg-title">
+        <h2 id="svg-title">SVG reconstruction</h2>
+        <object id="spiral-svg" class="preview" data="/g/1.svg" type="image/svg+xml" aria-label="Golden spiral drawn in red, yellow, green, and blue">
+          <a href="/g/1.svg">Open the animated SVG</a>
+        </object>
+        <div class="playback" id="svg-controls" hidden>
+          <button id="svg-play" type="button">Play SVG</button>
+          <button id="svg-restart" type="button">Restart</button>
+          <label for="svg-time">Zoom position</label>
+          <input id="svg-time" type="range" min="0" max="4.9" step="0.01" value="0">
+        </div>
+        <p class="file"><a href="/g/1.svg" download>Save SVG source</a> <span>6,729 bytes</span></p>
+      </section>
+
+      <section class="panel" aria-labelledby="gif-title">
+        <h2 id="gif-title">Original GIF</h2>
+        <img id="spiral-gif" class="preview" src="spiral-gif-first-frame.webp" width="220" height="220" alt="Golden spiral from the original GIF">
+        <div class="playback" id="gif-controls" hidden>
+          <button id="gif-play" type="button">Play GIF</button>
+        </div>
+        <p class="file"><a href="/g/1.gif">Open original GIF</a> <span>786,752 bytes</span></p>
+      </section>
+    </div>
+
+    <section class="notes">
+      <h2>What changes in SVG</h2>
+      <p>The GIF stores the motion as a sequence of pixel frames. The SVG stores the arcs, dividing lines, and colored rectangles as shapes. The browser interpolates a scale transform over a 4.9-second loop, so the outlines stay sharp when the image is enlarged.</p>
+      <p>The SVG is also editable as text. You can change a color, adjust a curve, or alter the timing in the same file. The exact shapes and motion differ a little from the GIF because I drew the geometry again.</p>
+    </section>
+
+    <details>
+      <summary>Compression experiments</summary>
+      <p>These variants explore shorter path coordinates, reused shapes, and different stroke treatments.</p>
+      <ul>
+        <li>Bright palette · <a href="/g/1-mini.svg">Mini</a>, <a href="/g/1-micro.svg">Micro</a>, <a href="/g/1-nano.svg">Nano</a></li>
+        <li>Pastel palette · <a href="/g/1-pastel.svg">Prototype</a>, <a href="/g/1-pastel-color.svg">Palette placement</a>, <a href="/g/1-pastel-test.svg">Simplified</a>, <a href="/g/1-pastel-738.svg">Minified</a>, <a href="/g/1-pastel-709.svg">Nested geometry</a></li>
+      </ul>
+      <p><a href="/g/viewer.html">Open the SVG playground</a> to edit a local copy and count its bytes.</p>
+    </details>
+
+    <footer>Original GIF creator unknown. Rights belong to its owner.</footer>
+  </main>
+
+  <script>
+    const vector = document.getElementById('spiral-svg');
+    const play = document.getElementById('svg-play');
+    const restart = document.getElementById('svg-restart');
+    const time = document.getElementById('svg-time');
+    const duration = Number(time.max);
+    let svg;
+    let frame;
+
+    function loadVector() {
+      const root = vector.contentDocument?.documentElement;
+      if (root?.localName !== 'svg' || root === svg) return;
+      svg = root;
+      svg.style.width = '100%';
+      svg.style.height = '100%';
+      svg.pauseAnimations();
+      svg.setCurrentTime(0);
+      document.getElementById('svg-controls').hidden = false;
+    }
+
+    function showTime() {
+      time.value = svg.getCurrentTime() % duration;
+      frame = requestAnimationFrame(showTime);
+    }
+
+    function setPlaying(playing) {
+      cancelAnimationFrame(frame);
+      frame = undefined;
+      if (playing) {
+        svg.unpauseAnimations();
+        showTime();
+      } else {
+        svg.pauseAnimations();
+        time.value = svg.getCurrentTime() % duration;
+      }
+      play.textContent = playing ? 'Pause SVG' : 'Play SVG';
+    }
+
+    vector.addEventListener('load', loadVector);
+    loadVector();
+    play.addEventListener('click', () => setPlaying(svg.animationsPaused()));
+    restart.addEventListener('click', () => {
+      svg.setCurrentTime(0);
+      setPlaying(true);
+    });
+    time.addEventListener('input', () => {
+      const position = Number(time.value);
+      setPlaying(false);
+      svg.setCurrentTime(position);
+      time.value = position;
+    });
+
+    const gif = document.getElementById('spiral-gif');
+    const gifPlay = document.getElementById('gif-play');
+    const firstFrame = gif.getAttribute('src');
+    let gifPlaying = false;
+
+    gifPlay.addEventListener('click', () => {
+      gifPlaying = !gifPlaying;
+      gif.src = gifPlaying ? '/g/1.gif' : firstFrame;
+      gifPlay.textContent = gifPlaying ? 'Stop GIF' : 'Play GIF';
+    });
+    document.getElementById('gif-controls').hidden = false;
+  </script>
+</body>
+</html>
