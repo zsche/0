@@ -1,4 +1,4 @@
-import { scale, sub, norm, cross, dot, mean, foldedFaces, rectangleVertices } from './geometry.js';
+import { scale, sub, norm, cross, dot, mean, foldedFaces, rectangleVertices } from './psolids-geometry.js';
 
 const entry = point => point;
 export const standardView = { x:.47, y:-.53, z:-.10 };

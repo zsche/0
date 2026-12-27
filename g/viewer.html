@@ -1,1 +1,191 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>curt.net / g / SVG viewer</title><style>*{box-sizing:border-box}body{font:16px system-ui;margin:auto;max-width:900px;padding:20px;color:#222}a{color:inherit}h1{font-weight:500}img{display:block;width:100%;height:min(65vw,480px);object-fit:contain;background:#eee}textarea{width:100%;min-height:220px;font:14px monospace}button,input{max-width:100%;margin:8px 8px 8px 0}button{padding:10px}progress{width:100%}</style><header><a href="/">curt.net</a> / g / viewer</header><h1>SVG playground</h1><p>Local files stay on your device. Preview, edit and count UTF-8 bytes.</p><input id="file" type="file" accept=".svg,image/svg+xml"><img id="preview" alt="SVG animation preview"><p id="count" aria-live="polite"></p><progress id="meter" max="512" value="0"></progress><p id="status" role="status"></p><label for="source">SVG source</label><textarea id="source" spellcheck="false"></textarea><button id="restart">Restart animation</button><button id="save">Download SVG</button><script>const $=id=>document.getElementById(id),s=$('source');let url,name='experiment.svg';function refresh(){let b=new Blob([s.value],{type:'image/svg+xml'});$('count').textContent=b.size+' bytes / 512 target';$('meter').value=b.size;$('status').textContent=b.size>512?(b.size-512)+' bytes over target':(512-b.size)+' bytes remaining';if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('preview').src=url} $('file').onchange=async()=>{let f=$('file').files[0];if(f){name=f.name;s.value=await f.text();refresh()}};s.oninput=refresh;$('restart').onclick=refresh;$('save').onclick=()=>{let a=document.createElement('a');a.href=url;a.download=name;a.click()};s.value='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="20" fill="#fcc"><animate attributeName="r" values="20;45;20" dur="2s" repeatCount="indefinite"/></circle></svg>';refresh()</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>curt.net / SVG laboratory</title>
+<link rel="canonical" href="https://curt.net/g/viewer.html">
+<style>
+:root{color-scheme:dark;--bg:#101412;--panel:#191f1c;--edge:#354438;--text:#d7e5d8;--muted:#a4b4a7;--accent:#9ed7a1;--error:#ffb3a8;font:16px ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);margin:0}
+main{max-width:960px;margin:auto;padding:clamp(14px,3vw,28px)}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+h1{font-size:clamp(24px,4vw,34px);font-weight:500;margin:16px 0 5px;color:var(--accent)}
+p{font-size:14px;line-height:1.45;margin:8px 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:17px}
+.panel{min-width:0;border:1px solid var(--edge);border-radius:8px;background:var(--panel);padding:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}label{font-size:14px}button,select,input::file-selector-button{font:inherit;font-size:14px;padding:10px 12px;border-radius:5px;border:1px solid var(--edge);min-height:44px;background:#222d25;color:var(--text);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#preview{display:block;width:100%;height:clamp(260px,75vw,540px);object-fit:contain;background:#101412;border:1px solid var(--edge);border-radius:5px;margin-top:10px}
+#preview.paper{background:#fff}
+#source{display:block;width:100%;min-height:clamp(200px,38vw,340px);resize:vertical;background:#101412;color:#d9eada;border:1px solid var(--edge);border-radius:5px;padding:12px;font:16px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;tab-size:2;margin:9px 0}
+#count{color:var(--accent);font-size:15px}#meter{width:100%;height:9px;accent-color:var(--accent)}
+#budget{font-size:13px}#status{color:var(--muted);min-height:1.45em;overflow-wrap:anywhere}#status.error{color:var(--error)}
+#file{max-width:100%;font:13px ui-monospace,monospace;color:var(--muted)}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.panel{padding:10px}#source{min-height:230px;white-space:pre-wrap;overflow-wrap:anywhere}#preview{height:clamp(240px,85vw,450px)}}
+
+h2{font-size:22px;color:var(--accent);font-weight:500;margin:0}h3{font-size:18px;margin:12px 0 4px}
+#recipeCount{font-size:13px;color:var(--muted)}#search{flex:1;min-width:150px;max-width:100%;font:inherit;border:1px solid var(--edge);background:var(--bg);color:var(--text);border-radius:5px;padding:9px;min-height:44px}
+#recipeList{display:flex;gap:6px;flex-wrap:wrap;max-height:260px;overflow:auto;margin:12px 0;align-content:flex-start}
+#recipeList button{font-size:13px;text-align:left}#recipeList button[aria-pressed=true]{background:#314638}
+#recipeDetail{border-top:1px solid var(--edge);padding-top:8px}.recipeVisual{background:#101412;border:1px solid var(--edge);border-radius:5px;margin:10px 0;text-align:center}.recipeVisual img{width:100%;height:180px;object-fit:contain}
+#recipeCode{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;background:var(--bg);border:1px solid var(--edge);border-radius:5px;padding:12px;font-size:14px;line-height:1.5}
+#source.nowrap{white-space:pre;overflow-wrap:normal}#undoRecipe[hidden],#recipeDetail[hidden]{display:none}
+@media(max-width:450px){#search{flex-basis:100%}#category{width:100%}#recipeList{max-height:240px}.row{gap:6px}}
+.grid{gap:8px}
+.preview-panel{border-bottom-left-radius:5px;border-bottom-right-radius:5px;padding-bottom:6px}
+.editor-panel{border-top-left-radius:5px;border-top-right-radius:5px;padding-top:6px}
+.source-label{display:block;color:var(--muted);margin:0 0 4px}
+#source{margin:0 0 10px}
+.editor-tools{border-top:1px solid var(--edge);padding-top:4px;margin-bottom:12px}
+</style>
+</head>
+<body><main>
+<header><span>curt.net / g / viewer</span><span>v0.4</span></header>
+<h1>SVG laboratory</h1>
+<p>Live SVG editor and visual recipe book. Your code stays in your browser.</p>
+<div class="grid">
+<section class="panel preview-panel" aria-label="Preview">
+<div class="row"><button id="restart" type="button">Restart animation</button><button id="paper" type="button" aria-pressed="false">Paper</button><button id="editJump" type="button">Edit code</button></div>
+<img id="preview" alt="SVG animation preview">
+</section>
+<section class="panel editor-panel" aria-label="SVG editor">
+<label class="source-label" for="source">SVG source</label>
+<textarea id="source" wrap="soft" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="status"></textarea>
+<div class="editor-tools">
+<p id="status" role="status" aria-live="polite">Loading preview…</p>
+<div class="row"><span id="count" aria-live="polite"></span><label for="target">Target</label><select id="target"><option value="512">512 B</option><option value="1024">1 KB</option><option value="2048">2 KB</option><option value="4096">4 KB</option><option value="0">Off</option></select></div>
+<progress id="meter" max="512" value="0"></progress><p id="budget"></p>
+<p>Image-only preview: scripts and external resources may not run.</p>
+<div class="row"><button id="open" type="button">Open file…</button><input id="file" type="file" hidden><button id="browseRecipes" type="button">Browse recipes</button><button id="wrap" type="button" aria-pressed="true">Word wrap</button></div><p id="filehint">Choose any file; for Android look under Files, Browse or Downloads. SVG and text files work. Or paste your code below.</p>
+
+</div>
+<div class="row"><button id="copy" type="button">Copy SVG</button><button id="save" type="button" disabled>Download SVG</button><button id="restore" type="button" disabled>Restore last valid</button></div>
+<p id="action" role="status"></p><button id="undoRecipe" type="button" hidden>Undo recipe change</button>
+</section>
+<section class="panel" id="recipes" aria-label="SVG recipe book">
+<div class="row"><h2>SVG recipe book</h2><span id="recipeCount"></span></div>
+<p>Search for an element, attribute or effect. Every recipe has a live visual and copy-ready markup. Try, insert, or copy just the fragment. Undo lets you get back to your artwork.</p>
+<div class="row"><input type="search" id="search" placeholder="Find: gradient, animate, path…" aria-label="Search recipes"><select id="category" aria-label="Recipe category"><option value="">All categories</option></select></div>
+<div id="recipeList" role="list" aria-label="Available recipes"></div>
+<div id="recipeDetail" hidden>
+<h3 id="recipeTitle"></h3><p id="recipeDescription"></p>
+<div class="recipeVisual"><img id="recipeImage" alt="Recipe live preview"></div>
+<div class="row"><button id="tryRecipe" type="button">Try in editor</button><button id="insertRecipe" type="button">Insert snippet</button><button id="copyFragment" type="button">Copy snippet</button><button id="copyExample" type="button">Copy full SVG</button></div>
+<pre id="recipeCode" tabindex="0"></pre><p id="recipeAction" role="status"></p>
+</div>
+<p>Examples use a 100 × 100 viewBox. A snippet may need its own scale, position or unique IDs when combined with other artwork. Preview uses SVG as an image, so scripts, links, and externally loaded assets aren’t interactive.</p>
+</section>
+</div>
+</main>
+<script src="viewer-recipes.js"></script>
+<script>
+const $=id=>document.getElementById(id), source=$('source'), preview=$('preview'), status=$('status');
+let lastGood=null, currentURL=null, pendingURL=null, revision=0, timer, name='experiment.svg', loadSeq=0;
+const starter='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="20" fill="#fcc"><animate attributeName="r" values="20;45;20" dur="2s" repeatCount="indefinite"/></circle></svg>';
+function count(){
+  const bytes=new Blob([source.value]).size, target=Number($('target').value);
+  $('count').textContent=bytes.toLocaleString()+' bytes';
+  $('meter').hidden=!target; $('meter').max=target||1; $('meter').value=bytes;
+  $('budget').textContent=!target?'No byte target.':bytes>target?(bytes-target).toLocaleString()+' bytes over target':(target-bytes).toLocaleString()+' bytes remaining';
+}
+function setStatus(message,error=false){
+ status.textContent=message;status.classList.toggle('error',error);
+}
+function invalid(message){
+ setStatus(message+(lastGood!==null?' Last valid preview is still visible.':''),true);
+ $('save').disabled=$('restart').disabled=true;
+ $('restore').disabled=lastGood===null||source.value===lastGood;
+}
+function render(restart=false){
+  count();clearTimeout(timer);
+  const raw=source.value, id=++revision;
+  if(pendingURL){URL.revokeObjectURL(pendingURL);pendingURL=null}
+  const doc=new DOMParser().parseFromString(raw,'image/svg+xml');
+  const root=doc.documentElement;
+  if(doc.querySelector('parsererror')){invalid('SVG XML is not well formed.');return}
+  if(root.localName!=='svg'||root.namespaceURI!=='http://www.w3.org/2000/svg'){invalid('Expected an SVG root with xmlns="http://www.w3.org/2000/svg".');return}
+  if(raw===lastGood&&!restart&&currentURL){setStatus('Valid SVG · preview up to date');$('save').disabled=$('restart').disabled=false;$('restore').disabled=true;return}
+  $('save').disabled=$('restart').disabled=true;
+  const url=URL.createObjectURL(new Blob([raw],{type:'image/svg+xml'})); pendingURL=url;
+  const probe=new Image();
+  probe.onload=()=>{
+    if(id!==revision){URL.revokeObjectURL(url);return}
+    const old=currentURL; currentURL=url;pendingURL=null;preview.src=url; lastGood=raw;
+    if(old)URL.revokeObjectURL(old);
+    $('save').disabled=$('restart').disabled=false; $('restore').disabled=true;
+    setStatus('Valid SVG · preview up to date');
+  };
+  probe.onerror=()=>{
+    if(id!==revision)return;
+    URL.revokeObjectURL(url);pendingURL=null;invalid('Browser could not display this SVG.');
+  };
+  probe.src=url;
+}
+function changed(){
+  count();clearTimeout(timer);revision++;
+  if(pendingURL){URL.revokeObjectURL(pendingURL);pendingURL=null}
+  $('save').disabled=$('restart').disabled=true;$('restore').disabled=lastGood===null||source.value===lastGood;
+  setStatus('Updating preview…');$('action').textContent='';
+  timer=setTimeout(render,160)
+}
+source.addEventListener('input',()=>{loadSeq++;changed()});
+$('target').onchange=count;
+$('paper').onclick=()=>{const on=preview.classList.toggle('paper');$('paper').setAttribute('aria-pressed',String(on))};
+$('restart').onclick=()=>render(true);
+$('restore').onclick=()=>{if(lastGood!==null){source.value=lastGood;render()}};
+$('file').onchange=async()=>{
+ const f=$('file').files[0],seq=++loadSeq;if(!f)return;
+ $('file').value='';
+ try{const raw=await f.text();if(seq!==loadSeq)return;const doc=new DOMParser().parseFromString(raw,'image/svg+xml');if(doc.querySelector('parsererror')||doc.documentElement.localName!=='svg'||doc.documentElement.namespaceURI!=='http://www.w3.org/2000/svg'){ $('action').textContent='Not a valid SVG file. Your current code is unchanged.';return; } rememberEdit();name=f.name.replace(/\.[^.]+$/,'')+'.svg';source.value=raw;render();$('action').textContent='Opened '+f.name;}
+ catch{$('action').textContent='Could not read the file. Your current code is unchanged.'}
+};
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(source.value);$('action').textContent='SVG copied.'}
+ catch{source.focus();source.select();$('action').textContent='Code selected. Use your device’s Copy command.'}
+};
+$('save').onclick=()=>{
+ if(lastGood!==source.value||!currentURL)return;
+ const a=document.createElement('a');a.href=currentURL;a.download=name;a.click();$('action').textContent='SVG download requested.';
+};
+let previousEdit=null;
+function rememberEdit(){previousEdit={raw:source.value,name};$('undoRecipe').hidden=false;}
+$('undoRecipe').onclick=()=>{if(!previousEdit)return;loadSeq++;source.value=previousEdit.raw;name=previousEdit.name;previousEdit=null;$('undoRecipe').hidden=true;render();$('action').textContent='Previous code restored.'};
+$('open').onclick=()=>$('file').click();$('editJump').onclick=()=>source.scrollIntoView({block:'start'});
+$('wrap').onclick=()=>{const wrapped=source.wrap!=='off';source.wrap=wrapped?'off':'soft';source.classList.toggle('nowrap',wrapped);$('wrap').setAttribute('aria-pressed',String(!wrapped))};
+$('browseRecipes').onclick=()=>$('recipes').scrollIntoView({block:'start'});
+function completeSVG(r){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n'+r.code+'\n</svg>'}
+let selected=null, recipeURL=null;
+const allRecipes=window.svgRecipes;
+for(const cat of [...new Set(allRecipes.map(r=>r.category))]){const o=document.createElement('option');o.value=cat;o.textContent=cat;$('category').append(o)}
+function showRecipe(r){
+ selected=r;$('recipeDetail').hidden=false;$('recipeTitle').textContent=r.title;$('recipeDescription').textContent=r.note;$('recipeCode').textContent=r.code;$('recipeAction').textContent='';
+ if(recipeURL)URL.revokeObjectURL(recipeURL);recipeURL=URL.createObjectURL(new Blob([completeSVG(r)],{type:'image/svg+xml'}));$('recipeImage').src=recipeURL;
+ for(const b of $('recipeList').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.title===r.title));
+}
+function listRecipes(){
+ const terms=$('search').value.toLowerCase().trim().split(/\s+/).filter(Boolean), cat=$('category').value;
+ const matches=allRecipes.filter(r=>(!cat||r.category===cat)&&terms.every(t=>(r.title+' '+r.category+' '+r.note+' '+r.code).toLowerCase().includes(t)));
+ $('recipeList').replaceChildren();$('recipeCount').textContent=matches.length+' / '+allRecipes.length;
+ for(const r of matches){const b=document.createElement('button');b.type='button';b.dataset.title=r.title;b.textContent=r.title;b.setAttribute('aria-pressed',String(selected===r));b.onclick=()=>{showRecipe(r);$('recipeDetail').scrollIntoView({block:'nearest'})};$('recipeList').append(b)}
+ if(!matches.length){$('recipeDetail').hidden=true;const p=document.createElement('p');p.textContent='No matches. Try another search or category.';$('recipeList').append(p)}
+ else if(!matches.includes(selected))showRecipe(matches[0]);else $('recipeDetail').hidden=false;
+}
+$('search').oninput=listRecipes;$('category').onchange=listRecipes;
+$('tryRecipe').onclick=()=>{if(!selected)return;rememberEdit();loadSeq++;source.value=completeSVG(selected);name='recipe.svg';render();$('action').textContent='Recipe loaded. Undo restores your previous code.';preview.scrollIntoView({block:'start'})};
+$('insertRecipe').onclick=()=>{
+ if(!selected)return;
+ const raw=source.value, doc=new DOMParser().parseFromString(raw,'image/svg+xml'), root=doc.documentElement;
+ if(doc.querySelector('parsererror')||root.localName!=='svg'||root.namespaceURI!=='http://www.w3.org/2000/svg'){ $('recipeAction').textContent='Fix the SVG source before inserting. You can still copy the snippet.';return }
+ const close=raw.lastIndexOf('</'+root.nodeName);
+ if(close<0){$('recipeAction').textContent='Use an explicit closing SVG tag before inserting. You can still copy the snippet.';return}
+ let fragment=selected.code;
+ const ids=[...fragment.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+ for(const id of ids){if(!doc.getElementById(id))continue;let replacement=id+'-2',n=3;while(doc.getElementById(replacement)||ids.includes(replacement))replacement=id+'-'+n++;fragment=fragment.replaceAll('id="'+id+'"','id="'+replacement+'"').replaceAll('#'+id+'"','#'+replacement+'"').replaceAll('#'+id+')','#'+replacement+')')}
+ rememberEdit();loadSeq++;source.value=raw.slice(0,close)+'\n'+fragment+'\n'+raw.slice(close);render();$('action').textContent='Snippet inserted. Undo restores your previous code.';preview.scrollIntoView({block:'start'});
+};
+async function copyRecipe(full){if(!selected)return;let raw=full?completeSVG(selected):selected.code;try{await navigator.clipboard.writeText(raw);$('recipeAction').textContent=full?'Full SVG copied.':'Snippet copied.'}catch{const t=document.createElement('textarea');t.value=raw;t.setAttribute('aria-label','Copyable SVG recipe');$('recipeAction').replaceChildren(t);t.focus();t.select()}}
+$('copyExample').onclick=()=>copyRecipe(true);$('copyFragment').onclick=()=>copyRecipe(false);
+source.value=starter; render();listRecipes();
+</script></body></html>

@@ -1,5 +1,5 @@
-import { byId, solids, makeNet } from './geometry.js';
-import { drawSolid, drawXray, standardView, xrayView } from './render.js';
+import { byId, solids, makeNet } from './psolids-geometry.js';
+import { drawSolid, drawXray, standardView, xrayView } from './psolids-render.js';
 
 const get = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
