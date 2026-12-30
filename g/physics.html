@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics Lab · curt.net</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071211;color:#d6ede6;font:14px/1.55 system-ui;accent-color:#80efbc}
+main{max-width:760px;margin:auto;padding:14px}
+header,nav,.row,label{display:flex;align-items:center;gap:8px;justify-content:space-between}
+small,output,header{font:12px monospace;color:#92b9b2}
+h1{font:600 21px system-ui;margin:4px 0 14px}
+section{background:#0d1f1e;border:1px solid #233e39;border-radius:14px;margin-bottom:10px;padding:12px}
+.stage{background:radial-gradient(ellipse,#14332e,#091918 74%)}
+svg{width:100%;height:min(100vw,52svh);display:block;touch-action:none;cursor:grab}
+button,.pick,summary{cursor:pointer}
+button,.pick{border:1px solid #35514c;color:inherit;background:#17302e;border-radius:9px;min-height:44px;font:600 14px system-ui;padding:0 10px}
+nav button{flex:1}
+#play{background:#86f5bf;color:#08241d}
+button:disabled{opacity:.45}
+label{margin:10px 0}
+input[type=range]{width:55%}
+output{width:40px;text-align:right}
+b,summary,a{color:#86f5bf}
+.pick{display:grid;place-items:center;margin:0}
+audio{width:100%;height:38px;margin-top:10px}
+meter{width:24%}
+pre{overflow:auto;font-size:12px;color:#b2d4cc}
+</style>
+<main>
+<header>curt.net / genesis <span>EXPERIMENT 01</span></header>
+<h1>Physics Lab</h1>
+<section class="stage">
+<div class="row"><b id="phase"></b><small id="speed"></small></div>
+<svg id="world" viewBox="-1 -1 42 54" xmlns="http://www.w3.org/2000/svg" aria-label="Fritz builds a pentagonal pyramid. Drag to throw after release.">
+<defs><pattern id="dots" width="1" height="1" patternUnits="userSpaceOnUse" x="-.5" y="-.5"><circle cx=".5" cy=".5" r=".063" fill="#50766c"/></pattern></defs>
+<path fill="url(#dots)" d="M-.2-.2H40.2V52.2H-.2Z"/>
+<path stroke="#52897d" stroke-width=".08" opacity=".55" d="M0 26H40M20 0V52"/>
+<rect width="40" height="52" rx=".3" fill="none" stroke="#406960" stroke-width=".12"/>
+<g id="shape" stroke-linejoin="round"></g>
+</svg>
+<div class="row"><small id="hint"></small><small>40 × 52</small></div>
+</section>
+<nav><button id="play">Pause</button><button id="step">Step</button><button id="reset">Reset</button><button id="kick">Kick</button></nav>
+<section style="margin-top:12px">
+<div class="row"><b>Motion</b><button id="mode">3D on</button></div>
+<label>Gravity <input id="gravity" type="range" min="-40" max="60" value="24"><output></output></label>
+<label>Bounce <input id="bounce" type="range" min="0" max="1" step=".01" value=".82"><output></output></label>
+<label>Spin <input id="spin" type="range" min="-2" max="2" step=".1" value=".6"><output></output></label>
+</section>
+<section>
+<div class="row"><b>Audio drive</b><label class="pick" tabindex="0">Load audio<input hidden id="file" type="file" accept="audio/*"></label></div>
+<audio controls id="player"></audio>
+<div class="row"><small>Bass · lift</small><meter id="low"></meter><small>Highs · spin</small><meter id="high"></meter></div>
+<label>Gain <input id="gain" type="range" min="0" max="3" step=".1" value="1"><output></output></label>
+<small id="status">Choose a local WAV or MP3. Audio stays on this device.</small>
+</section>
+<section><details><summary>Under the hood</summary>
+<p>Fritz starts at (20, 26), moves 8 units up and turns 72° between edges. Five edges close the pentagon. The center rises 8 units along Z to become the apex.</p>
+<p>Each tick adds acceleration to velocity, then velocity to position. Walls reverse the normal velocity and scale it by Bounce. A circular collision boundary encloses the rotating wireframe. The center moves in XY. The vertices rotate in XYZ and project onto SVG.</p>
+<p>Try zero gravity, zero spin and Bounce 1. Kick once. Watch the speed at each impact. Now lower Bounce. Step advances one construction move or 1/60 second after release.</p>
+<a href="https://github.com/zsche/0/blob/gh-pages/g/physics.html">Open source on GitHub</a>
+<pre id="code"></pre></details></section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const value = id => Number($(id).value);
+for (const slider of document.querySelectorAll('input[type=range]')) {
+  slider.oninput = () => slider.nextElementSibling.value = slider.value;
+  slider.oninput();
+}
+const radius = 8, tick = 1/60;
+let x,y,vx,vy,angle,stage,depth,drag;
+let running = true, solid = true, bass = 0, treble = 0;
+function reset(){
+  x=20; y=26; vx=vy=angle=stage=depth=0; drag=null;
+}
+reset();
+
+// One second of stillness, one radius, five edges, then depth.
+function advance(dt){
+  if(stage < 8){
+    stage = Math.min(8,stage + dt*1.5);
+    depth = solid ? Math.max(0,stage-7) : 0;
+    if(stage > 8-1e-8){ stage=8; depth=Number(solid); }
+    if(stage === 8){ vx=10; vy=-9; }
+    return;
+  }
+  depth += Math.sign(Number(solid)-depth)*Math.min(dt*2,Math.abs(Number(solid)-depth));
+  if(drag) return;
+  angle += (value('spin') + treble*value('gain')*4)*dt;
+  vy += (value('gravity') - bass*value('gain')*60)*dt;
+  x += vx*dt;
+  y += vy*dt;
+  const bounce = value('bounce');
+  if(x<8 || x>32){ x=clamp(x,8,32); vx*=-bounce; }
+  if(y<8 || y>44){ y=clamp(y,8,44); vy*=-bounce; }
+}
+function clamp(n,min,max){ return Math.max(min,Math.min(max,n)); }
+
+// Rotate around Z and then X. Orthographic projection drops Z.
+function project(i){
+  const a = angle + i*2*Math.PI/5;
+  const tilt = depth*(.64 + .49*Math.sin(angle));
+  const localY = i===5 ? 0 : -radius*Math.cos(a);
+  const z = i===5 ? radius*depth : 0;
+  return [x+(i===5 ? 0 : radius*Math.sin(a)), y+localY*Math.cos(tilt)-z*Math.sin(tilt)];
+}
+function draw(){
+  const points = [0,1,2,3,4,5].map(project);
+  const center = [x,y];
+  let tip = center, lines = '';
+  const dot = (p,r,color) => '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+color+'"/>';
+  for(let i=0;i<6;i++){
+    const fraction = clamp(stage-1-i,0,1);
+    if(!fraction) break;
+    const start = i ? points[i-1] : center;
+    const end = points[i%5];
+    tip = start.map((n,j)=>n+(end[j]-n)*fraction);
+    if(i || stage<7) lines += '<path d="M'+start+'L'+tip+'" stroke="#84f5c1" stroke-width=".22"/>';
+    if(i) lines += dot(start,.32,'#baffe1');
+  }
+  if(depth){
+    tip=points[5];
+    for(let i=0;i<5;i++){
+      lines += '<path d="M'+points[i]+'L'+tip+'L'+points[(i+1)%5]+'" fill="#62d4f010" stroke="#6bd8eb" stroke-width=".13" opacity="'+depth+'"/>';
+    }
+  }
+  $('shape').innerHTML=lines+dot(tip,1.2,'#ffce6822')+dot(tip,.54,'#ffcf78');
+  $('phase').textContent=stage<1?'01 / Fritz':stage<2?'02 / Radius':stage<7?'03 / Edge '+(Math.floor(stage)-1)+' of 5':stage<8?'04 / '+(solid?'Lift':'Close'):'05 / Free motion';
+  $('hint').textContent=stage<7?'Radius 8 · turn 72°':stage<8?'Pentagon complete':'Drag and release to throw';
+  $('speed').textContent=Math.hypot(vx,vy).toFixed(1)+' units/s';
+  $('kick').disabled=stage<8;
+  $('play').textContent=running?'Pause':'Play';
+}
+$('play').onclick=()=>{running=!running;draw()};
+$('reset').onclick=()=>{reset();running=false;draw()};
+$('step').onclick=()=>{
+  running=false;
+  advance(stage<8 ? (Math.floor(stage+.000001)+1-stage)/1.5 : tick);
+  if(stage<8 && Math.abs(stage-Math.round(stage))<1e-6) stage=Math.round(stage);
+  draw();
+};
+$('mode').onclick=()=>{
+  solid=!solid;
+  $('mode').textContent=solid?'3D on':'3D off';
+  if(!running) depth=solid?clamp(stage-7,0,1):0;
+  draw();
+};
+$('kick').onclick=()=>{vy=y<16?22:-22;vx=x>20?-13:13;running=true};
+const world=$('world');
+function pointer(e){
+  return new DOMPoint(e.clientX,e.clientY).matrixTransform(world.getScreenCTM().inverse());
+}
+world.onpointerdown=e=>{
+  if(stage<8 || drag) return;
+  const p=pointer(e);
+  if(Math.hypot(p.x-x,p.y-y)>10) return;
+  world.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,dx:p.x-x,dy:p.y-y,time:e.timeStamp};
+  vx=vy=0;
+};
+world.onpointermove=e=>{
+  if(drag?.id!==e.pointerId) return;
+  const p=pointer(e), dt=Math.max(.008,(e.timeStamp-drag.time)/1000);
+  const nx=clamp(p.x-drag.dx,8,32), ny=clamp(p.y-drag.dy,8,44);
+  vx=clamp((nx-x)/dt,-55,55); vy=clamp((ny-y)/dt,-55,55);
+  x=nx; y=ny; drag.time=e.timeStamp; draw();
+};
+world.onlostpointercapture=e=>{
+  if(drag?.id!==e.pointerId) return;
+  if(e.timeStamp-drag.time>100) vx=vy=0;
+  drag=null;
+};
+
+// Read the user's file through one reusable Web Audio graph.
+let context, analyser, bins;
+const player=$('player');
+document.querySelector('.pick').onkeydown=e=>{if(e.key==='Enter') $('file').click()};
+$('file').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  try{
+    if(!context){
+      context=new AudioContext();
+      analyser=context.createAnalyser();
+      analyser.fftSize=2048;
+      bins=new Uint8Array(analyser.frequencyBinCount);
+      context.createMediaElementSource(player).connect(analyser).connect(context.destination);
+    }
+    await context.resume();
+    if(player.src) URL.revokeObjectURL(player.src);
+    player.src=URL.createObjectURL(file);
+    $('status').textContent=file.name;
+    await player.play();
+  }catch{ $('status').textContent='Press play or try another WAV or MP3.'; }
+};
+function band(from,to){
+  const hz=context.sampleRate/analyser.fftSize;
+  const first=Math.ceil(from/hz), last=Math.min(bins.length,Math.ceil(to/hz));
+  let sum=0;
+  for(let i=first;i<last;i++) sum+=bins[i];
+  return sum/(255*Math.max(1,last-first));
+}
+let previous=performance.now(), remainder=0;
+function frame(now){
+  if(analyser){
+    analyser.getByteFrequencyData(bins);
+    $('low').value=bass=player.paused?0:band(40,200);
+    $('high').value=treble=player.paused?0:band(2000,8000);
+  }
+  if(running){
+    remainder+=Math.min(.1,(now-previous)/1000);
+    while(remainder>=tick){advance(tick);remainder-=tick}
+    draw();
+  }
+  previous=now;
+  requestAnimationFrame(frame);
+}
+$('code').textContent=[advance,project,band].join('\n\n');
+draw();
+requestAnimationFrame(frame);
+</script>
+</html>
