@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labs · curt.net</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1211;color:#edf6ed;font:16px system-ui,sans-serif}
+main{max-width:990px;padding:clamp(18px,5vw,52px);margin:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;font:14px monospace;color:#94dfb3}
+a{color:inherit}header a{text-decoration:none}header i{display:inline-block;background:#a7ffc4;width:9px;height:9px;border-radius:50%;margin-right:9px}
+h1{font-size:clamp(38px,7vw,70px);letter-spacing:-.06em;font-weight:550;margin:40px 0 28px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+article,a.card{border:1px solid #2b4039;background:#121d19;border-radius:16px;padding:20px;text-decoration:none}
+.card:hover,.card:focus-visible{background:#192d24;border-color:#95ebae}
+svg{display:block;width:100%;height:128px;color:#9aefbe;stroke:currentColor;fill:none;stroke-width:1.35;background:radial-gradient(#33463c .8px,transparent 1px) center/14px 14px}
+h2{font-size:21px;font-weight:550;letter-spacing:-.03em;margin:16px 0 5px}
+b{float:right;color:#9aefbe;font-weight:400}p{margin:0;color:#b1c5bb;font-size:15px;line-height:1.55}
+small{float:right;font:12px monospace;color:#ecc38a;margin-top:6px}footer{margin:28px 0}
+@media(max-width:650px){nav{grid-template-columns:1fr;gap:10px}article,a.card{padding:15px}svg{width:78px;height:88px;float:left;margin-right:16px}h2{margin:2px 0 5px;font-size:18px}p{font-size:14px;margin-left:94px}small{float:none;display:block}}
+</style>
+<main>
+<header><a href="/"><i></i>curt.net</a><span>/ g /</span></header>
+<h1>Geometry &amp; motion</h1>
+<nav aria-label="Labs and studies">
+<a class="card" href="viewer.html"><svg aria-hidden="true" viewBox="-56 -56 112 112"><g transform="rotate(0)"><circle cy="-23" r="23"/><circle cy="-28" r="14"/></g><g transform="rotate(120)"><circle cy="-23" r="23"/><circle cy="-28" r="14"/></g><g transform="rotate(240)"><circle cy="-23" r="23"/><circle cy="-28" r="14"/></g><circle r="18"/></svg><h2><b aria-hidden="true">↗</b>SVG Lab</h2><p>Edit live SVG or start with one of four lab snippets.</p></a>
+<a class="card" href="physics.html"><svg aria-hidden="true" viewBox="-56 -56 112 112"><path d="M-48 36Q-12 -105 25 36Q37 -20 50 36M-53 37H53"/><circle cx="-40.7" cy="10.619999999999997" r="5" fill="currentColor" opacity="0.25"/><circle cx="-29.75" cy="-16.875" r="5" fill="currentColor" opacity="0.4"/><circle cx="-18.799999999999997" cy="-31.680000000000007" r="5" fill="currentColor" opacity="0.55"/><circle cx="-7.849999999999994" cy="-33.795" r="5" fill="currentColor" opacity="0.7000000000000001"/><circle cx="3.0999999999999943" cy="-23.22" r="5" fill="currentColor" opacity="0.85"/><circle cx="14.049999999999997" cy="0.0449999999999946" r="5" fill="currentColor" opacity="1.0"/></svg><h2><b aria-hidden="true">↗</b>Physics Lab</h2><p>Set a construction in motion and see how it responds to sound.</p></a>
+<a class="card" href="psolids.html"><svg aria-hidden="true" viewBox="-56 -56 112 112"><polygon points="0.00,-48.00 28.21,-38.83 45.65,-14.83 45.65,14.83 28.21,38.83 0.00,48.00 -28.21,38.83 -45.65,14.83 -45.65,-14.83 -28.21,-38.83"/><polygon points="0.00,-26.00 24.73,-8.03 15.28,21.03 -15.28,21.03 -24.73,-8.03"/><path transform="rotate(0)" d="M0 -26V-48"/><path transform="rotate(72)" d="M0 -26V-48"/><path transform="rotate(144)" d="M0 -26V-48"/><path transform="rotate(216)" d="M0 -26V-48"/><path transform="rotate(288)" d="M0 -26V-48"/></svg><h2><b aria-hidden="true">↗</b>Platonic solids</h2><p>Fold a net, inspect the edges and test your geometry.</p></a>
+<a class="card" href="0.html"><svg aria-hidden="true" viewBox="-56 -56 112 112"><circle r="4"/><circle r="7"/><circle r="11"/><circle r="18"/><circle r="29"/><circle r="47"/><path transform="rotate(0)" d="M0 -51V51"/><path transform="rotate(18)" d="M0 -51V51"/><path transform="rotate(36)" d="M0 -51V51"/><path transform="rotate(54)" d="M0 -51V51"/><path transform="rotate(72)" d="M0 -51V51"/><path transform="rotate(90)" d="M0 -51V51"/><path transform="rotate(108)" d="M0 -51V51"/><path transform="rotate(126)" d="M0 -51V51"/><path transform="rotate(144)" d="M0 -51V51"/><path transform="rotate(162)" d="M0 -51V51"/></svg><h2><b aria-hidden="true">↗</b>FibFan Lab</h2><p>Compare grid guides with exact angles on Fibonacci circles.</p></a>
+<a class="card" href="/odd/golden-spiral.html"><svg aria-hidden="true" viewBox="-56 -56 112 112"><path d="M-49 30V-30H48V30ZM11 -30V30M11 7H48M25 7V30M11 16H25"/><path stroke="#f3c27f" stroke-width="3" d="M-49 30A60 60 0 0 1 11 -30 A37 37 0 0 1 48 7 A23 23 0 0 1 25 30 A14 14 0 0 1 11 16 A9 9 0 0 1 20 7 A5 5 0 0 1 25 12"/></svg><h2><b aria-hidden="true">↗</b>Golden spiral</h2><p>Compare GIF and SVG, then scrub through the zoom.</p></a>
+<article><svg aria-hidden="true" viewBox="-56 -56 112 112"><path d="M-48 -6V6" stroke-width="3"/><path d="M-44 -7V7" stroke-width="3"/><path d="M-40 -14V14" stroke-width="3"/><path d="M-36 -18V18" stroke-width="3"/><path d="M-32 -15V15" stroke-width="3"/><path d="M-28 -5V5" stroke-width="3"/><path d="M-24 -18V18" stroke-width="3"/><path d="M-20 -31V31" stroke-width="3"/><path d="M-16 -32V32" stroke-width="3"/><path d="M-12 -19V19" stroke-width="3"/><path d="M-8 -12V12" stroke-width="3"/><path d="M-4 -33V33" stroke-width="3"/><path d="M0 -42V42" stroke-width="3"/><path d="M4 -33V33" stroke-width="3"/><path d="M8 -12V12" stroke-width="3"/><path d="M12 -19V19" stroke-width="3"/><path d="M16 -32V32" stroke-width="3"/><path d="M20 -31V31" stroke-width="3"/><path d="M24 -18V18" stroke-width="3"/><path d="M28 -5V5" stroke-width="3"/><path d="M32 -15V15" stroke-width="3"/><path d="M36 -18V18" stroke-width="3"/><path d="M40 -14V14" stroke-width="3"/><path d="M44 -7V7" stroke-width="3"/><path d="M48 -6V6" stroke-width="3"/></svg><h2><small>Coming soon</small>Sound Lab</h2><p>Explore waveforms and frequency spectra.</p></article>
+</nav><footer>curt.net / labs <a href="viewer.html#recipes">SVG recipes ↗</a></footer></main></html>
